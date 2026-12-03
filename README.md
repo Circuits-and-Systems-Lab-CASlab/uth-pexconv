@@ -8,11 +8,14 @@ Developed as part of the ODE4EC-AMS project.
 ## Status
 
 Code under development. Interfaces and supported features may change.
-C25D support currently covers `GROUND_PLANE`, `METAL`/`VIA`,
+The parser (`converters/common/src/C25D_parser.py`) reads PEX25D 1.0 files;
+the earlier C25D draft syntax is not accepted. It covers `GROUND_PLANE`,
+`METAL`, `VIA ... CONNECTS`, `DIELECTRIC_SIMPLE ... BETWEEN`,
 `DIELECTRIC_BACKGROUND`, `CONDUCTOR`/`BOX`, and `DOMAIN_MARGIN`/`DOMAIN_BOX`.
 
-`DIELECTRIC_SIMPLE`/`SIDEWALL`/`CONFORMAL` and `POLYGON` are not yet
-supported.
+`DIELECTRIC_SIDEWALL`/`CONFORMAL` and `POLYGON` are not yet supported.
+`C25D2FasterCap.py` converts background-only scenes; scenes with
+`DIELECTRIC_SIMPLE` layers are not yet supported by the converter.
 
 ## Repository structure
 

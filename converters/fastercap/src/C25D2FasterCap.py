@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "common",
 from C25D_parser import parse_c25d
 import fastercap_panel_io as panel_io
 
-# Converts a single C25D file into a FasterCap .lst pattern file plus its
+# Converts a single PEX25D file into a FasterCap .lst pattern file plus its
 # panel geometry files, using:
 #   - C25D_parser.py and fastercap_panel_io.py 
 #
@@ -41,9 +41,10 @@ def write_ground_plane(currentpath, fastercap_file, scene, domain_box, epsilon_s
     ground_plane = scene.ground_planes[0]
     llx, lly, llz, urx, ury, urz = domain_box
 
-    # Ground plane spans the full domain XY extent 
+    # Ground plane spans the full domain XY extent
+    width = urx - llx
     thickness = round(ground_plane.zhigh - ground_plane.zlow, 6)
-    height = ury - lly    
+    height = ury - lly
     offx, offy, offz = llx, ground_plane.zlow, lly
 
     outward_facing_epsilon = round(OUTWARD_FACING_RELATIVE_PERMITTIVITY * epsilon_scale, 14)
@@ -160,7 +161,7 @@ def convert_c25d_to_fastercap(c25d_path, output_dir):
 
 
 def main(argv):
-    syntax = "python3 C25D2FasterCap.py <c25d_file> <output_dir>"
+    syntax = "python3 C25D2FasterCap.py <pex25d_file> <output_dir>"
     if len(argv) != 3:
         print("ERROR! Wrong number of arguments!")
         print("Re-run with: " + syntax)
@@ -169,7 +170,7 @@ def main(argv):
     c25d_path, output_dir = argv[1], argv[2]
 
     if not os.path.exists(c25d_path):
-        print("ERROR! Specified C25D file path does not exist!")
+        print("ERROR! Specified PEX25D file path does not exist!")
         print("Re-run with: " + syntax)
         sys.exit(-2)
 

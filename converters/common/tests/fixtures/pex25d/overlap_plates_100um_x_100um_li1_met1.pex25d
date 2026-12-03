@@ -1,4 +1,4 @@
-### C25D 1.0 test pattern: overlap_plates_100um_x_100um_li1_met1
+### PEX25D test pattern: overlap_plates_100um_x_100um_li1_met1
 ### Modeled on klayout-pex's own test pattern
 ### testdata/designs/sky130A/test_patterns/overlap_plates_100um_x_100um_li1_m1.gds.gz
 ### (see https://github.com/iic-jku/klayout-pex/issues/184 for the real
@@ -7,7 +7,7 @@
 ### Two 100um x 100um plates, fully overlapping in XY, on li1 and met1 -
 ### validates the zero-GROUND_PLANE / two-different-metal-layer code path
 ### in C25D2FasterCap.py (no ground-plane emulation needed here, unlike
-### parallel_plate.c25d).
+### parallel_plate.pex25d).
 ###
 ### Real li1/met1 Z heights from the C25D issue's own sky130A example:
 ###   li1:  Z_OFFSETS 0.9361 1.0111  (thickness 0.075um)
@@ -26,12 +26,12 @@
 ###
 ### NOTE ON SOLVER DIFFICULTY: 100um plates with only a 0.365um gap is an
 ### aspect ratio of ~274:1 - likely at least as hard for FasterCap to
-### converge as parallel_plate_tight_margin.c25d's 25:1 case, possibly
+### converge as parallel_plate_tight_margin.pex25d's 25:1 case, possibly
 ### harder. If this doesn't converge cleanly, consider a variant with a
 ### smaller plate size before assuming there's a converter bug.
 
-C25D 1.0
-UNITS LENGTH um
+PEX25D 1.0-rc1
+UNITS LENGTH um GRID 0.0001
 
 META technology test_synthetic_based_on_sky130A
 META source_cell overlap_plates_100um_x_100um_li1_met1

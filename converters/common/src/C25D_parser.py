@@ -1,6 +1,22 @@
 #!/usr/bin/python
 import shlex
 
+# Reads PEX25D 1.0 files (the earlier C25D draft syntax is not accepted):
+#   PEX25D <version>
+#   UNITS LENGTH <unit> GRID <value>
+#   META <key> <value>
+#   GROUND_PLANE <name> Z_OFFSETS <zlow> <zhigh>
+#   METAL <name> Z_OFFSETS <zlow> <zhigh>
+#   VIA <name> CONNECTS <below> <above>
+#   DIELECTRIC_SIMPLE <name> WRAPS <name> PERMITTIVITY <k> BETWEEN <below> <above>
+#   DIELECTRIC_BACKGROUND <name> PERMITTIVITY <k>
+#   CONDUCTOR <shortname> <net>
+#   BOX CONDUCTOR <shortname> LAYER <layer> LL <x> <y> UR <x> <y>
+#   DOMAIN_MARGIN X <x> Y <y> Z <z>   or   DOMAIN_BOX LL <x> <y> <z> UR <x> <y> <z>
+# A via fills the gap from the top of <below> to the bottom of <above>; a simple
+# dielectric spans from the bottom of <below> to the bottom of <above>. The
+# parser resolves both to explicit (zlow, zhigh) ranges.
+#
 # NOT YET SUPPORTED - raises NotImplementedError, on purpose:
 #   DIELECTRIC_SIDEWALL, DIELECTRIC_CONFORMAL and POLYGON shapes
 
@@ -23,7 +39,7 @@ class GroundPlane:
 
 class Layer:
     #  A METAL or VIA layer: name and a Z range. Layers, VIAs, and
-    # dielectric profile names all share one namespace per the C25D spec.
+    # dielectric profile names all share one namespace per the PEX25D spec.
     def __init__(self, name: str, kind: str, zlow: float, zhigh: float):
         self.name = name
         self.kind = kind  # "METAL" or "VIA"
@@ -33,13 +49,16 @@ class Layer:
 
 class DielectricProfile:
     def __init__(self, name: str, kind: str, permittivity: float,
-                 zlow: float = None, zhigh: float = None, wraps: str = None):
+                 zlow: float = None, zhigh: float = None, wraps: str = None,
+                 between: tuple = None):
         self.name = name
         self.kind = kind  # "SIMPLE" or "BACKGROUND"
         self.permittivity = permittivity
         self.zlow = zlow
         self.zhigh = zhigh
         self.wraps = wraps
+        # (below, above) profile names of the BETWEEN clause, None for the background
+        self.between = between
 
     def contains_z(self, z: float) -> bool:
         if self.kind == "BACKGROUND":
@@ -71,8 +90,10 @@ class Domain:
 
 class C25DScene:
     def __init__(self):
+        self.format = None            # "PEX25D", from the header record
         self.version = None
         self.length_unit = None
+        self.grid = None              # UNITS ... GRID <value>
         self.metadata = {}
         self.ground_planes = []       # list of GroundPlane
         self.layers = {}              # name -> Layer
@@ -112,6 +133,25 @@ def _require_unique_profile_name(scene: C25DScene, name: str, line_number: int, 
     scene._profile_names.add(name)
 
 
+def _profile_bottom(scene: C25DScene, name: str, line_number: int, line_text: str) -> float:
+    # Bottom face (lowest z) of a profile named in a PEX25D BETWEEN clause:
+    # a GROUND_PLANE, METAL or VIA, or a previously declared DIELECTRIC_SIMPLE.
+    for ground_plane in scene.ground_planes:
+        if ground_plane.name == name:
+            return ground_plane.zlow
+    if name in scene.layers:
+        return scene.layers[name].zlow
+    for dielectric in scene.dielectrics:
+        if dielectric.name == name and dielectric.kind == "SIMPLE":
+            return dielectric.zlow
+    raise C25DParseError(
+        f"BETWEEN references '{name}', which has not been declared "
+        "(it must be a previously-defined GROUND_PLANE, METAL, VIA, or "
+        "DIELECTRIC_SIMPLE profile)",
+        line_number, line_text,
+    )
+
+
 def parse_c25d(path: str) -> C25DScene:
     scene = C25DScene()
 
@@ -125,15 +165,26 @@ def parse_c25d(path: str) -> C25DScene:
 
         keyword = tokens[0]
 
-        if keyword == "C25D":
+        if keyword == "PEX25D":
             if len(tokens) != 2:
-                raise C25DParseError("expected: C25D <version>", line_number, raw_line)
+                raise C25DParseError("expected: PEX25D <version>", line_number, raw_line)
+            scene.format = keyword
             scene.version = tokens[1]
 
+        elif keyword == "C25D":
+            raise C25DParseError(
+                "C25D draft files are not read - this parser reads PEX25D files "
+                "(header 'PEX25D <version>')",
+                line_number, raw_line,
+            )
+
         elif keyword == "UNITS":
-            if len(tokens) != 3 or tokens[1] != "LENGTH":
-                raise C25DParseError("expected: UNITS LENGTH <unit>", line_number, raw_line)
+            if len(tokens) != 5 or tokens[1] != "LENGTH" or tokens[3] != "GRID":
+                raise C25DParseError(
+                    "expected: UNITS LENGTH <unit> GRID <value>", line_number, raw_line
+                )
             scene.length_unit = tokens[2]
+            scene.grid = float(tokens[4])
 
         elif keyword == "META":
             if len(tokens) < 3:
@@ -147,31 +198,73 @@ def parse_c25d(path: str) -> C25DScene:
                     line_number, raw_line,
                 )
             name, zlow, zhigh = tokens[1], float(tokens[3]), float(tokens[4])
+            # The ground plane is a profile too: dielectrics may WRAPS it and
+            # name it in BETWEEN (PEX25D), so it shares the profile namespace.
+            _require_unique_profile_name(scene, name, line_number, raw_line)
             scene.ground_planes.append(GroundPlane(name, zlow, zhigh))
 
-        elif keyword in ("METAL", "VIA"):
+        elif keyword == "METAL":
+            # METAL <name> Z_OFFSETS <zlow> <zhigh>
             if len(tokens) != 5 or tokens[2] != "Z_OFFSETS":
                 raise C25DParseError(
-                    f"expected: {keyword} <name> Z_OFFSETS <zlow> <zhigh>",
+                    "expected: METAL <name> Z_OFFSETS <zlow> <zhigh>",
                     line_number, raw_line,
                 )
             name, zlow, zhigh = tokens[1], float(tokens[3]), float(tokens[4])
             _require_unique_profile_name(scene, name, line_number, raw_line)
-            scene.layers[name] = Layer(name, keyword, zlow, zhigh)
+            scene.layers[name] = Layer(name, "METAL", zlow, zhigh)
+
+        elif keyword == "VIA":
+            # VIA <name> CONNECTS <below> <above>
+            # The via fills the gap from the top of <below> to the bottom of <above>.
+            if len(tokens) != 5 or tokens[2] != "CONNECTS":
+                raise C25DParseError(
+                    "expected: VIA <name> CONNECTS <below> <above>",
+                    line_number, raw_line,
+                )
+            name, below_name, above_name = tokens[1], tokens[3], tokens[4]
+            for endpoint in (below_name, above_name):
+                if endpoint not in scene.layers:
+                    raise C25DParseError(
+                        f"VIA CONNECTS '{endpoint}', which has not been declared "
+                        "(it must be a previously-defined METAL or VIA)",
+                        line_number, raw_line,
+                    )
+            zlow = scene.layers[below_name].zhigh
+            zhigh = scene.layers[above_name].zlow
+            if zhigh <= zlow:
+                raise C25DParseError(
+                    f"VIA CONNECTS {below_name} {above_name}: the endpoints are in "
+                    f"the wrong order or touch ({zlow} .. {zhigh}) - the top of "
+                    f"'{below_name}' must lie below the bottom of '{above_name}'",
+                    line_number, raw_line,
+                )
+            _require_unique_profile_name(scene, name, line_number, raw_line)
+            scene.layers[name] = Layer(name, "VIA", zlow, zhigh)
 
         elif keyword == "DIELECTRIC_SIMPLE":
-            # DIELECTRIC_SIMPLE <name> Z_OFFSETS <zlow> <zhigh> PERMITTIVITY <k> WRAPS <name>
-            if (len(tokens) != 9 or tokens[2] != "Z_OFFSETS"
-                    or tokens[5] != "PERMITTIVITY" or tokens[7] != "WRAPS"):
+            # DIELECTRIC_SIMPLE <name> WRAPS <name> PERMITTIVITY <k> BETWEEN <below> <above>
+            if (len(tokens) != 9 or tokens[2] != "WRAPS"
+                    or tokens[4] != "PERMITTIVITY" or tokens[6] != "BETWEEN"):
                 raise C25DParseError(
-                    "expected: DIELECTRIC_SIMPLE <name> Z_OFFSETS <zlow> <zhigh> "
-                    "PERMITTIVITY <k> WRAPS <name>",
+                    "expected: DIELECTRIC_SIMPLE <name> WRAPS <name> "
+                    "PERMITTIVITY <k> BETWEEN <below> <above>",
                     line_number, raw_line,
                 )
             name = tokens[1]
-            zlow, zhigh = float(tokens[3]), float(tokens[4])
-            permittivity = float(tokens[6])
-            wraps = tokens[8]
+            wraps = tokens[3]
+            permittivity = float(tokens[5])
+            between = (tokens[7], tokens[8])
+            # Bottom of <below> to bottom of <above>, per the PEX25D spec.
+            zlow = _profile_bottom(scene, tokens[7], line_number, raw_line)
+            zhigh = _profile_bottom(scene, tokens[8], line_number, raw_line)
+            if zhigh <= zlow:
+                raise C25DParseError(
+                    f"BETWEEN {tokens[7]} {tokens[8]} gives an empty or "
+                    f"inverted Z range ({zlow} .. {zhigh}) - the bottom of "
+                    f"'{tokens[8]}' must lie above the bottom of '{tokens[7]}'",
+                    line_number, raw_line,
+                )
             _require_unique_profile_name(scene, name, line_number, raw_line)
             if wraps not in scene._profile_names:
                 raise C25DParseError(
@@ -181,7 +274,7 @@ def parse_c25d(path: str) -> C25DScene:
                     line_number, raw_line,
                 )
             scene.dielectrics.append(
-                DielectricProfile(name, "SIMPLE", permittivity, zlow, zhigh, wraps)
+                DielectricProfile(name, "SIMPLE", permittivity, zlow, zhigh, wraps, between)
             )
 
         elif keyword in ("DIELECTRIC_SIDEWALL", "DIELECTRIC_CONFORMAL"):
