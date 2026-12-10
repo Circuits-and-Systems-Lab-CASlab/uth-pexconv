@@ -1,141 +1,138 @@
 C output/Wires/Test1_M0_w0_0.txt   1e-06    0.0 0.0 0.0  + 
 C output/Wires/Test1_M0_w0_1.txt   4.1e-06    0.0 0.0 0.0 
 
-C output/Wires/Test1_M1_w1_0.txt   1e-06    0.0 0.0 0.0  + 
-C output/Wires/Test1_M1_w1_1.txt   4.1e-06    0.0 0.0 0.0  + 
-C output/Wires/Test1_M1_w1_2.txt   4.3e-06    0.0 0.0 0.0  + 
-C output/Wires/Test1_M1_w1_3.txt   4.9e-06    0.0 0.0 0.0 
+C output/Wires/Test1_M1_w1_0.txt   4.1e-06    0.0 0.0 0.0  + 
+C output/Wires/Test1_M1_w1_1.txt   4.3e-06    0.0 0.0 0.0  + 
+C output/Wires/Test1_M1_w1_2.txt   4.9e-06    0.0 0.0 0.0 
 
-C output/Wires/Test1_M1_w2_0.txt   1e-06    0.0 0.0 0.0  + 
-C output/Wires/Test1_M1_w2_1.txt   4.1e-06    0.0 0.0 0.0  + 
-C output/Wires/Test1_M1_w2_2.txt   4.3e-06    0.0 0.0 0.0  + 
-C output/Wires/Test1_M1_w2_3.txt   4.9e-06    0.0 0.0 0.0 
+C output/Wires/Test1_M1_w2_0.txt   4.1e-06    0.0 0.0 0.0  + 
+C output/Wires/Test1_M1_w2_1.txt   4.3e-06    0.0 0.0 0.0  + 
+C output/Wires/Test1_M1_w2_2.txt   4.9e-06    0.0 0.0 0.0 
 
-C output/Wires/Test1_M1_w3_0.txt   1e-06    0.0 0.0 0.0  + 
-C output/Wires/Test1_M1_w3_1.txt   4.1e-06    0.0 0.0 0.0  + 
-C output/Wires/Test1_M1_w3_2.txt   4.3e-06    0.0 0.0 0.0  + 
-C output/Wires/Test1_M1_w3_3.txt   4.9e-06    0.0 0.0 0.0 
+C output/Wires/Test1_M1_w3_0.txt   4.1e-06    0.0 0.0 0.0  + 
+C output/Wires/Test1_M1_w3_1.txt   4.3e-06    0.0 0.0 0.0  + 
+C output/Wires/Test1_M1_w3_2.txt   4.9e-06    0.0 0.0 0.0 
 
-D output/Dielectrics/Test1_p1_1-sides.txt   1e-06 4.1e-06   0.0 0.0 0.0    0.07000000000000006 0.125 1.4 -  
-D output/Dielectrics/Test1_p1_1-top.txt   7e-06 4.1e-06   0.0 0.0 0.0    0.07000000000000006 0.125 1.4 -  
+D output/Dielectrics/Test1_p1_1-sides.txt   1e-06 4.1e-06   0.0 0.0 0.0    0.07000000000000006 0.125 1.2999999999999998 -  
+D output/Dielectrics/Test1_p1_1-top.txt   7e-06 4.1e-06   0.0 0.0 0.0    0.07000000000000006 0.125 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m1_1-sides.txt   1e-06 7e-06   0.0 0.0 0.0    0.07000000000000006 0.275 1.4 -  
-D output/Dielectrics/Test1_m1_1-top.txt   4.3e-06 7e-06   0.0 0.0 0.0    0.07000000000000006 0.275 1.4 -  
+D output/Dielectrics/Test1_m1_1-sides.txt   1e-06 7e-06   0.0 0.0 0.0    0.07000000000000006 0.275 1.2999999999999998 -  
+D output/Dielectrics/Test1_m1_1-top.txt   4.3e-06 7e-06   0.0 0.0 0.0    0.07000000000000006 0.275 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m1_2-sides.txt   1e-06 4.3e-06   0.0 0.0 0.0    0.07000000000000006 0.475 1.4 -  
+D output/Dielectrics/Test1_m1_2-sides.txt   1e-06 4.3e-06   0.0 0.0 0.0    0.07000000000000006 0.475 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m1_3-sides.txt   1e-06 4.3e-06   0.0 0.0 0.0    0.07000000000000006 0.675 1.4 -  
-D output/Dielectrics/Test1_m1_3-top.txt   4.9e-06 4.3e-06   0.0 0.0 0.0    0.07000000000000006 0.675 1.4 -  
+D output/Dielectrics/Test1_m1_3-sides.txt   1e-06 4.3e-06   0.0 0.0 0.0    0.07000000000000006 0.675 1.2999999999999998 -  
+D output/Dielectrics/Test1_m1_3-top.txt   4.9e-06 4.3e-06   0.0 0.0 0.0    0.07000000000000006 0.675 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m1_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 0.725 1.4 -  
-D output/Dielectrics/Test1_m1_4-top.txt   4.1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 0.725 1.4 -  
+D output/Dielectrics/Test1_m1_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 0.725 1.2999999999999998 -  
+D output/Dielectrics/Test1_m1_4-top.txt   4.1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 0.725 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m1_5-sides.txt   1e-06 4.1e-06   0.0 0.0 0.0    0.07000000000000006 0.825 1.4 -  
-D output/Dielectrics/Test1_m1_5-top.txt   4.9e-06 4.1e-06   0.0 0.0 0.0    0.07000000000000006 0.825 1.4 -  
+D output/Dielectrics/Test1_m1_5-sides.txt   1e-06 4.1e-06   0.0 0.0 0.0    0.07000000000000006 0.825 1.2999999999999998 -  
+D output/Dielectrics/Test1_m1_5-top.txt   4.9e-06 4.1e-06   0.0 0.0 0.0    0.07000000000000006 0.825 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m2_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 0.925 1.4 -  
-D output/Dielectrics/Test1_m2_1-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 0.925 1.4 -  
+D output/Dielectrics/Test1_m2_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 0.925 1.2999999999999998 -  
+D output/Dielectrics/Test1_m2_1-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 0.925 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m2_2-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.0499999999999998 1.4 -  
-D output/Dielectrics/Test1_m2_2-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.0499999999999998 1.4 -  
+D output/Dielectrics/Test1_m2_2-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.0499999999999998 1.2999999999999998 -  
+D output/Dielectrics/Test1_m2_2-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.0499999999999998 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m2_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.16 1.4 -  
-D output/Dielectrics/Test1_m2_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.16 1.4 -  
+D output/Dielectrics/Test1_m2_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.16 1.2999999999999998 -  
+D output/Dielectrics/Test1_m2_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.16 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m2_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.1949999999999998 1.4 -  
-D output/Dielectrics/Test1_m2_4-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.1949999999999998 1.4 -  
+D output/Dielectrics/Test1_m2_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.1949999999999998 1.2999999999999998 -  
+D output/Dielectrics/Test1_m2_4-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.1949999999999998 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m2_5-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.3199999999999998 1.4 -  
-D output/Dielectrics/Test1_m2_5-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.3199999999999998 1.4 -  
+D output/Dielectrics/Test1_m2_5-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.3199999999999998 1.2999999999999998 -  
+D output/Dielectrics/Test1_m2_5-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.3199999999999998 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m2_6-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.4449999999999998 1.4 -  
-D output/Dielectrics/Test1_m2_6-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.4449999999999998 1.4 -  
+D output/Dielectrics/Test1_m2_6-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.4449999999999998 1.2999999999999998 -  
+D output/Dielectrics/Test1_m2_6-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.4449999999999998 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m3_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.495 1.4 -  
-D output/Dielectrics/Test1_m3_1-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.495 1.4 -  
+D output/Dielectrics/Test1_m3_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.495 1.2999999999999998 -  
+D output/Dielectrics/Test1_m3_1-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.495 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m3_2-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.62 1.4 -  
-D output/Dielectrics/Test1_m3_2-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.62 1.4 -  
+D output/Dielectrics/Test1_m3_2-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.62 1.2999999999999998 -  
+D output/Dielectrics/Test1_m3_2-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.62 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m3_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.73 1.4 -  
-D output/Dielectrics/Test1_m3_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.73 1.4 -  
+D output/Dielectrics/Test1_m3_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.73 1.2999999999999998 -  
+D output/Dielectrics/Test1_m3_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 1.73 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m3_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.7650000000000001 1.4 -  
-D output/Dielectrics/Test1_m3_4-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.7650000000000001 1.4 -  
+D output/Dielectrics/Test1_m3_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.7650000000000001 1.2999999999999998 -  
+D output/Dielectrics/Test1_m3_4-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 1.7650000000000001 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m3_5-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.8900000000000001 1.4 -  
-D output/Dielectrics/Test1_m3_5-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.8900000000000001 1.4 -  
+D output/Dielectrics/Test1_m3_5-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.8900000000000001 1.2999999999999998 -  
+D output/Dielectrics/Test1_m3_5-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 1.8900000000000001 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m3_6-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.015 1.4 -  
-D output/Dielectrics/Test1_m3_6-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.015 1.4 -  
+D output/Dielectrics/Test1_m3_6-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.015 1.2999999999999998 -  
+D output/Dielectrics/Test1_m3_6-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.015 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m4_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.065 1.4 -  
-D output/Dielectrics/Test1_m4_1-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.065 1.4 -  
+D output/Dielectrics/Test1_m4_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.065 1.2999999999999998 -  
+D output/Dielectrics/Test1_m4_1-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.065 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m4_2-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.19 1.4 -  
-D output/Dielectrics/Test1_m4_2-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.19 1.4 -  
+D output/Dielectrics/Test1_m4_2-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.19 1.2999999999999998 -  
+D output/Dielectrics/Test1_m4_2-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.19 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m4_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.3 1.4 -  
-D output/Dielectrics/Test1_m4_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.3 1.4 -  
+D output/Dielectrics/Test1_m4_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.3 1.2999999999999998 -  
+D output/Dielectrics/Test1_m4_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.3 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m4_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.335 1.4 -  
-D output/Dielectrics/Test1_m4_4-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.335 1.4 -  
+D output/Dielectrics/Test1_m4_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.335 1.2999999999999998 -  
+D output/Dielectrics/Test1_m4_4-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.335 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m4_5-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.46 1.4 -  
-D output/Dielectrics/Test1_m4_5-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.46 1.4 -  
+D output/Dielectrics/Test1_m4_5-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.46 1.2999999999999998 -  
+D output/Dielectrics/Test1_m4_5-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.46 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m4_6-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.585 1.4 -  
-D output/Dielectrics/Test1_m4_6-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.585 1.4 -  
+D output/Dielectrics/Test1_m4_6-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.585 1.2999999999999998 -  
+D output/Dielectrics/Test1_m4_6-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.585 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m5_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.635 1.4 -  
-D output/Dielectrics/Test1_m5_1-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.635 1.4 -  
+D output/Dielectrics/Test1_m5_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.635 1.2999999999999998 -  
+D output/Dielectrics/Test1_m5_1-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.635 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m5_2-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.76 1.4 -  
-D output/Dielectrics/Test1_m5_2-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.76 1.4 -  
+D output/Dielectrics/Test1_m5_2-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.76 1.2999999999999998 -  
+D output/Dielectrics/Test1_m5_2-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 2.76 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m5_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.87 1.4 -  
-D output/Dielectrics/Test1_m5_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.87 1.4 -  
+D output/Dielectrics/Test1_m5_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.87 1.2999999999999998 -  
+D output/Dielectrics/Test1_m5_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 2.87 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m5_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.9050000000000002 1.4 -  
-D output/Dielectrics/Test1_m5_4-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.9050000000000002 1.4 -  
+D output/Dielectrics/Test1_m5_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.9050000000000002 1.2999999999999998 -  
+D output/Dielectrics/Test1_m5_4-top.txt   2.9e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 2.9050000000000002 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m5_5-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 3.0300000000000002 1.4 -  
-D output/Dielectrics/Test1_m5_5-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 3.0300000000000002 1.4 -  
+D output/Dielectrics/Test1_m5_5-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 3.0300000000000002 1.2999999999999998 -  
+D output/Dielectrics/Test1_m5_5-top.txt   4.4e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 3.0300000000000002 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m5_6-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 3.1550000000000002 1.4 -  
-D output/Dielectrics/Test1_m5_6-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 3.1550000000000002 1.4 -  
+D output/Dielectrics/Test1_m5_6-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 3.1550000000000002 1.2999999999999998 -  
+D output/Dielectrics/Test1_m5_6-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 3.1550000000000002 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m6_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 3.23 1.4 -  
-D output/Dielectrics/Test1_m6_1-top.txt   4.4e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 3.23 1.4 -  
+D output/Dielectrics/Test1_m6_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 3.23 1.2999999999999998 -  
+D output/Dielectrics/Test1_m6_1-top.txt   4.4e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 3.23 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m6_2-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 3.53 1.4 -  
+D output/Dielectrics/Test1_m6_2-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 3.53 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m6_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 3.83 1.4 -  
-D output/Dielectrics/Test1_m6_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 3.83 1.4 -  
+D output/Dielectrics/Test1_m6_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 3.83 1.2999999999999998 -  
+D output/Dielectrics/Test1_m6_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 3.83 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m6_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 3.9299999999999997 1.4 -  
-D output/Dielectrics/Test1_m6_4-top.txt   4.4e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 3.9299999999999997 1.4 -  
+D output/Dielectrics/Test1_m6_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 3.9299999999999997 1.2999999999999998 -  
+D output/Dielectrics/Test1_m6_4-top.txt   4.4e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 3.9299999999999997 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m6_5-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 4.33 1.4 -  
-D output/Dielectrics/Test1_m6_5-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 4.33 1.4 -  
+D output/Dielectrics/Test1_m6_5-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 4.33 1.2999999999999998 -  
+D output/Dielectrics/Test1_m6_5-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 4.33 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m7_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 4.73 1.4 -  
-D output/Dielectrics/Test1_m7_1-top.txt   4.4e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 4.73 1.4 -  
+D output/Dielectrics/Test1_m7_1-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 4.73 1.2999999999999998 -  
+D output/Dielectrics/Test1_m7_1-top.txt   4.4e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 4.73 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m7_2-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 5.155 1.4 -  
+D output/Dielectrics/Test1_m7_2-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 5.155 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m7_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 5.555 1.4 -  
-D output/Dielectrics/Test1_m7_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 5.555 1.4 -  
+D output/Dielectrics/Test1_m7_3-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 5.555 1.2999999999999998 -  
+D output/Dielectrics/Test1_m7_3-top.txt   4.9e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 5.555 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m7_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 5.640000000000001 1.4 -  
-D output/Dielectrics/Test1_m7_4-top.txt   4.4e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 5.640000000000001 1.4 -  
+D output/Dielectrics/Test1_m7_4-sides.txt   1e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 5.640000000000001 1.2999999999999998 -  
+D output/Dielectrics/Test1_m7_4-top.txt   4.4e-06 4.9e-06   0.0 0.0 0.0    0.07000000000000006 5.640000000000001 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_m7_5-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 6.215 1.4 -  
-D output/Dielectrics/Test1_m7_5-top.txt   6e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 6.215 1.4 -  
+D output/Dielectrics/Test1_m7_5-sides.txt   1e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 6.215 1.2999999999999998 -  
+D output/Dielectrics/Test1_m7_5-top.txt   6e-06 4.4e-06   0.0 0.0 0.0    0.07000000000000006 6.215 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_air_1-sides.txt   1e-06 6e-06   0.0 0.0 0.0    0.07000000000000006 6.880000000000001 1.4 -  
-D output/Dielectrics/Test1_air_1-top.txt   2.9e-06 6e-06   0.0 0.0 0.0    0.07000000000000006 6.880000000000001 1.4 -  
+D output/Dielectrics/Test1_air_1-sides.txt   1e-06 6e-06   0.0 0.0 0.0    0.07000000000000006 6.880000000000001 1.2999999999999998 -  
+D output/Dielectrics/Test1_air_1-top.txt   2.9e-06 6e-06   0.0 0.0 0.0    0.07000000000000006 6.880000000000001 1.2999999999999998 -  
 
-D output/Dielectrics/Test1_air_2-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 10.48 1.4 -  
-D output/Dielectrics/Test1_air_2-top.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 10.48 1.4 -  
+D output/Dielectrics/Test1_air_2-sides.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 10.48 1.2999999999999998 -  
+D output/Dielectrics/Test1_air_2-top.txt   1e-06 2.9e-06   0.0 0.0 0.0    0.07000000000000006 10.48 1.2999999999999998 -  
 

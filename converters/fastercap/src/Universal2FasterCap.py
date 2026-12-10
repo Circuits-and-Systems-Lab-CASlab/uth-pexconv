@@ -459,6 +459,16 @@ def TranslateUniversalFile(Universalfilename: str, FasterCapfilename: str, mode:
             window_min_y += window_min_y_ext 
             window_max_y += window_max_y_ext 
 
+          # Keep the wire ends inside the dielectric: the domain reaches at
+          # least WIRE_END_MARGIN past both ends of every wire, as
+          # Universal2Raphael.py's window does (V1_z = -0.2). Otherwise a wire
+          # end lies on the domain face and sees vacuum instead of oxide.
+          if tempwires:
+            wire_min_y = min(w.y for w in tempwires)
+            wire_max_y = max(w.y + w.length for w in tempwires)
+            window_min_y = min(window_min_y, wire_min_y - WIRE_END_MARGIN)
+            window_max_y = max(window_max_y, wire_max_y + WIRE_END_MARGIN)
+
           patternswindowwidth = window_max_x - window_min_x
           patternswindowthickness = window_max_z - window_min_z
           patternswindowheight = window_max_y - window_min_y
@@ -482,8 +492,10 @@ def TranslateUniversalFile(Universalfilename: str, FasterCapfilename: str, mode:
             LLcornerz = window_min_y
             processDielectrics.append(Dielectrics(shapename, shapethickness, dielectric.epsilon))
             PatternShapes.append(Shapes(shapename, shapeorder, shapeheight, shapethickness, shapewidth, LLcornerx, LLcornery, LLcornerz, shapetype))
-            # kept on the shape, as processDielectrics grows across patterns #
-            PatternShapes[-1].epsilon = dielectric.epsilon
+            # keep this pattern's own permittivity on the shape; the 3D panel
+            # writer reads it from here (processDielectrics accumulates across
+            # patterns and is indexed by order, so it is not used in 3D)
+            PatternShapes[-1].epsilon = float(dielectric.epsilon)
 
           for groundplane in tempgroundplanes:
             # Ground planes also span the full window width, at their own
@@ -1512,469 +1524,263 @@ def extractFasterCapfile_2D(filename: str):
 
   FasterCapFile.close()
 
-def extractFasterCapfile(filename: str):  
-  # 3D counterpart of extractFasterCapfile_2D. Same overall structure —
-  # compute conductor/dielectric intersections, then write conductor and
-  # dielectric panels — but working in 3D (y = "thickness" axis here, per
-  # the LL corner y<->z swap used when PatternShapes were built), and without
-  # the separate ground-plane / row-scanning logic the 2D path uses (3D
-  # dielectric splitting is done directly via the intersection index lists
-  # below, block-by-block, rather than a row-scan).
-  
-  # for i in range(len(PatternShapes)):
-  #   PatternShapes[i].print_contents()
 
-  if (not os.path.exists(os.path.join(currentpath, "Dielectrics"))):
-    os.makedirs(os.path.join(currentpath, "Dielectrics"))
+# ---------------------------------------------------------------------------
+# 3D panel generation
+# ---------------------------------------------------------------------------
+# Coordinates: x = across the wires, y = up the process stack, z = along the
+# wires (the "LL corner y <-> z" swap used when PatternShapes were built).
+# Geometry stays in um; permittivities are scaled by 1e-6 so that FasterCap's
+# result comes out in Farad (same convention as the rest of this converter).
+#
+# The dielectric stack is a set of planar slabs filling the domain
+# [window_min_x, window_max_x] x [stack bottom, stack top] x
+# [window_min_y, window_max_y]; outside it is vacuum. Rules:
+#   * a horizontal dielectric interface is written at every height where the
+#     permittivity changes, with a hole wherever a conductor touches or
+#     crosses that plane, so no dielectric panel ever overlaps a conductor
+#     panel;
+#   * the domain's four lateral faces are written per slab (slab / vacuum),
+#     again with holes where a conductor face lies on them;
+#   * every conductor face is split at the slab boundaries, and each piece
+#     gets the permittivity of the medium actually next to it: the slab
+#     below for a bottom face, the slab above for a top face, the slab beside
+#     it for a side face, vacuum outside the domain;
+#   * all coordinates are exact (no fixed-step scan), so there are no gaps.
+# Panel files use absolute coordinates and are named per pattern, so patterns
+# converted into the same output folder never share or overwrite them.
 
-  if (not os.path.exists(os.path.join(currentpath, "Wires"))):
-    os.makedirs(os.path.join(currentpath, "Wires"))
-
-  # create the Dielectrics Stack as no other conductor exist //
-  
-  # PatternShapes.sort(key = operator.attrgetter('shapey'))
-  
-  index = 0
-  FasterCapFile = open(filename, "w+")
-
-  conductorindexlist = []
-  conductorsintersections = []
-
-  dielindexlist = []
-  dielintersections = []
-
-  # Build dielectric<->conductor intersection index lists, same approach as
-  # extractFasterCapfile_2D but comparing shapey against shapethickness
-  # (the 3D "vertical" extent) instead of shapeheight.
-  for shape in PatternShapes:
-
-    if (shape.shapetype == 0):      
-      condintersect = []
-
-      for j in range(len(PatternShapes)):
-        
-        if (PatternShapes[j].shapetype == 1):
-          if (shape.shapey >= PatternShapes[j].shapey + PatternShapes[j].shapethickness):
-            continue
-          elif (shape.shapey == PatternShapes[j].shapey):
-            condintersect.append(j)
-          elif (shape.shapey < PatternShapes[j].shapey):
-            continue
-          elif (shape.shapey < PatternShapes[j].shapey + PatternShapes[j].shapethickness):
-            condintersect.append(j)
-          else:
-            break
-        else:
-          #print(shape.name)
-          continue
-      
-      dielindexlist.append(index)
-      dielintersections.append(condintersect)
-        
-    else:
-      
-      dielintersect = []
-      for j in range(len(PatternShapes)):
-        
-        if (PatternShapes[j].shapetype == 0):
-          if (shape.shapey > PatternShapes[j].shapey):
-            continue
-          elif (shape.shapey == PatternShapes[j].shapey):
-            dielintersect.append(j)
-          elif (shape.shapey + shape.shapethickness > PatternShapes[j].shapey):
-            dielintersect.append(j)
-          else:
-            break
-        else:
-          #print(shape.name)
-          continue
-      
-      conductorindexlist.append(index)
-      conductorsintersections.append(dielintersect)
-
-    index += 1
-
-  conductorindex = 0
-  groundconductorexists = 0
-  minimumconductorlayer = 10
-  maximumconductorlayer = 0
-  # --- Write conductor panels ---
-  # For each conductor: if it has no dielectric intersections, write
-  # bottom/side/top panels directly (default 1e-6 outer permittivity,
-  # base_epsilon-scaled inner). If it does intersect dielectrics, write one
-  # side panel per intersecting dielectric layer (using that layer's
-  # epsilon), plus a bottom panel (using the first intersection's epsilon)
-  # and a top panel (using the epsilon one layer above the last intersection).
-  for intersectionslist in conductorsintersections:
-
-    conductororder = int(PatternShapes[conductorindexlist[conductorindex]].name.split("_")[0].split("M")[1])
-    
-    if (conductororder < minimumconductorlayer):
-      minimumconductorlayer = conductororder
-    
-    if (conductororder > maximumconductorlayer):
-      maximumconductorlayer = conductororder
-      
-    if (len(intersectionslist) == 0):
-      groundconductorexists = 1
-      conductorfile = "Wires/wire_" + PatternShapes[conductorindexlist[conductorindex]].name + "_W" + str(PatternShapes[conductorindexlist[conductorindex]].shapewidth) + "_T" + str(PatternShapes[conductorindexlist[conductorindex]].shapethickness) + "_H" + str(PatternShapes[conductorindexlist[conductorindex]].shapeheight) + "-bottom.txt"
-      panel_io.write_wire_bottom_panel(currentpath, conductorfile, 
-                              PatternShapes[conductorindexlist[conductorindex]].name, 
-                              PatternShapes[conductorindexlist[conductorindex]].shapewidth, 
-                              PatternShapes[conductorindexlist[conductorindex]].shapethickness, 
-                              PatternShapes[conductorindexlist[conductorindex]].shapeheight
-                              )
-      panel_io.insert_conductor_into_pattern_file(currentpath, FasterCapFile, 
-                                        conductorfile,
-                                        float(1.0e-6),
-                                        PatternShapes[conductorindexlist[conductorindex]].shapex,
-                                        PatternShapes[conductorindexlist[conductorindex]].shapey,
-                                        PatternShapes[conductorindexlist[conductorindex]].shapez,
-                                        )
-      FasterCapFile.write(" + \n")
-
-      conductorfile = "Wires/wire_" + PatternShapes[conductorindexlist[conductorindex]].name + "_W" + str(PatternShapes[conductorindexlist[conductorindex]].shapewidth) + "_T" + str(PatternShapes[conductorindexlist[conductorindex]].shapethickness) + "_H" + str(PatternShapes[conductorindexlist[conductorindex]].shapeheight) + "-sides.txt"
-      panel_io.write_wire_side_panels(currentpath, conductorfile, 
-                            PatternShapes[conductorindexlist[conductorindex]].name, 
-                            PatternShapes[conductorindexlist[conductorindex]].shapewidth, 
-                            PatternShapes[conductorindexlist[conductorindex]].shapethickness, 
-                            PatternShapes[conductorindexlist[conductorindex]].shapeheight
-                            )
-      panel_io.insert_conductor_into_pattern_file(currentpath, FasterCapFile, 
-                                          conductorfile,
-                                          float(1.0e-6),
-                                          PatternShapes[conductorindexlist[conductorindex]].shapex,
-                                          PatternShapes[conductorindexlist[conductorindex]].shapey,
-                                          PatternShapes[conductorindexlist[conductorindex]].shapez,
-                                          )
-      FasterCapFile.write(" + \n")
-
-      conductorfile = "Wires/wire_" + PatternShapes[conductorindexlist[conductorindex]].name + "_W" + str(PatternShapes[conductorindexlist[conductorindex]].shapewidth) + "_T" + str(PatternShapes[conductorindexlist[conductorindex]].shapethickness) + "_H" + str(PatternShapes[conductorindexlist[conductorindex]].shapeheight) + "-top.txt"
-      panel_io.write_wire_top_panel(currentpath, conductorfile, 
-                          PatternShapes[conductorindexlist[conductorindex]].name, 
-                          PatternShapes[conductorindexlist[conductorindex]].shapewidth, 
-                          PatternShapes[conductorindexlist[conductorindex]].shapethickness, 
-                          PatternShapes[conductorindexlist[conductorindex]].shapeheight
-                          )
-      panel_io.insert_conductor_into_pattern_file(currentpath, FasterCapFile, 
-                                        conductorfile,
-                                        round(base_epsilon * float(1e-6), 8),
-                                        PatternShapes[conductorindexlist[conductorindex]].shapex,
-                                        PatternShapes[conductorindexlist[conductorindex]].shapey,
-                                        PatternShapes[conductorindexlist[conductorindex]].shapez,
-                                        )
-      FasterCapFile.write("\n\n")
-
-    else:
-      intersectiondiel = 0
-      
-      for intersection in intersectionslist:
-
-        if (intersectiondiel == 0):
-          conductorfile = "Wires/wire_" + PatternShapes[conductorindexlist[conductorindex]].name + "_W" + str(PatternShapes[conductorindexlist[conductorindex]].shapewidth) + "_T" + str(PatternShapes[intersection].shapethickness) + "_H" + str(PatternShapes[conductorindexlist[conductorindex]].shapeheight) + "-bottom.txt"
-          panel_io.write_wire_bottom_panel(currentpath, conductorfile, 
-                                  PatternShapes[conductorindexlist[conductorindex]].name, 
-                                  PatternShapes[conductorindexlist[conductorindex]].shapewidth, 
-                                  PatternShapes[intersection].shapethickness, 
-                                  PatternShapes[conductorindexlist[conductorindex]].shapeheight
-                                  )
-          panel_io.insert_conductor_into_pattern_file(currentpath, FasterCapFile, 
-                                            conductorfile,
-                                            round(float(processDielectrics[PatternShapes[dielindexlist[intersection]].shapeorder].epsilon) * float(1.0e-6), 8),
-                                            PatternShapes[conductorindexlist[conductorindex]].shapex,
-                                            PatternShapes[intersection].shapey,
-                                            PatternShapes[conductorindexlist[conductorindex]].shapez,
-                                            )
-          FasterCapFile.write(" + \n")
+_EPS_SCALE = 1.0e-6
+_VACUUM = 1.0
+# Minimum dielectric length beyond each wire end [um]; matches the 0.2 um
+# Universal2Raphael.py's window starts before the wires (V1_z = -0.2).
+WIRE_END_MARGIN = 0.2
+_TOL = 1.0e-7
+_NUDGE = 1.0e-5   # step off a face to sample the medium next to it [um]
 
 
-        conductorfile = "Wires/wire_" + PatternShapes[conductorindexlist[conductorindex]].name + "_W" + str(PatternShapes[conductorindexlist[conductorindex]].shapewidth) + "_T" + str(PatternShapes[intersection].shapethickness) + "_H" + str(PatternShapes[conductorindexlist[conductorindex]].shapeheight) + "-sides.txt"
-        panel_io.write_wire_side_panels(currentpath, conductorfile, 
-                              PatternShapes[conductorindexlist[conductorindex]].name, 
-                              PatternShapes[conductorindexlist[conductorindex]].shapewidth, 
-                              PatternShapes[intersection].shapethickness, 
-                              PatternShapes[conductorindexlist[conductorindex]].shapeheight
-                              )
-        panel_io.insert_conductor_into_pattern_file(currentpath, FasterCapFile, 
-                                            conductorfile,
-                                            round(float(processDielectrics[PatternShapes[dielindexlist[intersection]].shapeorder].epsilon) * float(1.0e-6), 8),
-                                            PatternShapes[conductorindexlist[conductorindex]].shapex,
-                                            PatternShapes[intersection].shapey,
-                                            PatternShapes[conductorindexlist[conductorindex]].shapez,
-                                            )
-        FasterCapFile.write(" + \n")
+def _uniq(values):
+  out = []
+  for v in sorted(values):
+    if not out or v - out[-1] > _TOL:
+      out.append(v)
+  return out
 
-        if (intersectiondiel == len(intersectionslist) - 1):
-          conductorfile = "Wires/wire_" + PatternShapes[conductorindexlist[conductorindex]].name + "_W" + str(PatternShapes[conductorindexlist[conductorindex]].shapewidth) + "_T" + str(PatternShapes[intersection].shapethickness) + "_H" + str(PatternShapes[conductorindexlist[conductorindex]].shapeheight) + "-top.txt"
-          panel_io.write_wire_top_panel(currentpath, conductorfile, 
-                              PatternShapes[conductorindexlist[conductorindex]].name, 
-                              PatternShapes[conductorindexlist[conductorindex]].shapewidth, 
-                              PatternShapes[intersection].shapethickness, 
-                              PatternShapes[conductorindexlist[conductorindex]].shapeheight
-                              )
-          panel_io.insert_conductor_into_pattern_file(currentpath, FasterCapFile, 
-                                            conductorfile,
-                                            round(float(processDielectrics[PatternShapes[dielindexlist[intersection]].shapeorder + 1].epsilon) * float(1.0e-6), 8),
-                                            PatternShapes[conductorindexlist[conductorindex]].shapex,
-                                            PatternShapes[intersection].shapey,
-                                            PatternShapes[conductorindexlist[conductorindex]].shapez,
-                                            )
-          FasterCapFile.write("\n\n")
 
-        intersectiondiel += 1
-    conductorindex += 1
+def _split(lo, hi, cuts):
+  # split [lo, hi] at every cut strictly inside it
+  pts = [lo] + [c for c in _uniq(cuts) if lo + _TOL < c < hi - _TOL] + [hi]
+  return list(zip(pts[:-1], pts[1:]))
 
-  # print(f"DEBUG-TSILI: maximumconductorlayer = {maximumconductorlayer}, minimumconductorlayer = {minimumconductorlayer}")
-  # --- Write dielectric panels ---
-  # Only dielectrics whose layer order falls between minimumconductorlayer
-  # and maximumconductorlayer (inclusive) are written, same filtering
-  # principle as write_dielectrics_2D.
-  dielindex = 0
-  for intersections in dielintersections:
 
-    if ("m" in PatternShapes[dielindexlist[dielindex]].name):
-      dielectricororder = int(PatternShapes[dielindexlist[dielindex]].name.split("_")[0].split("m")[1])
-    else:
-      dielectricororder = 0
-
-    if True:
-    # if ((dielectricororder >= minimumconductorlayer) and (dielectricororder <= maximumconductorlayer)):
-      if (len(intersections) == 0):
-        # create deielectric files covering the entire space #
-        # create the plane for the dielectric if they are not exist covering the entire window for the 
-        # specific thickness and insert the information into FasterCap pattern file
-
-        if (groundconductorexists == 0):
-          if (PatternShapes[dielindexlist[dielindex]].shapeorder == 0):
-            dielectricfile = "Dielectrics/dielectric_" + PatternShapes[dielindexlist[dielindex]].name + "_W" + str(PatternShapes[dielindexlist[dielindex]].shapewidth) + "_T" + str(PatternShapes[dielindexlist[dielindex]].shapethickness) + "_H" + str(PatternShapes[dielindexlist[dielindex]].shapeheight) + "-bottom.txt"
-            panel_io.write_dielectric_bottom_panel(currentpath, dielectricfile, 
-                                          PatternShapes[dielindexlist[dielindex]].name, 
-                                          PatternShapes[dielindexlist[dielindex]].shapewidth, 
-                                          PatternShapes[dielindexlist[dielindex]].shapethickness, 
-                                          PatternShapes[dielindexlist[dielindex]].shapeheight
-                                          )
-            panel_io.insert_dielectric_into_pattern_file(currentpath, FasterCapFile, 
-                                                dielectricfile, 
-                                                float(1.0e-6), 
-                                                round(float(processDielectrics[PatternShapes[dielindexlist[dielindex]].shapeorder].epsilon) * float(1.0e-6), 8), 
-                                                PatternShapes[dielindexlist[dielindex]].shapex,
-                                                PatternShapes[dielindexlist[dielindex]].shapey,
-                                                0.0,
-                                                round(PatternShapes[dielindexlist[dielindex]].shapex + 0.01, 4),
-                                                round(PatternShapes[dielindexlist[dielindex]].shapey + 0.01, 4),
-                                                0.0 + 0.01
-                                                )
-          else:
-            dielectricfile = "Dielectrics/dielectric_" + PatternShapes[dielindexlist[dielindex]].name + "_W" + str(PatternShapes[dielindexlist[dielindex]].shapewidth) + "_T" + str(PatternShapes[dielindexlist[dielindex]].shapethickness) + "_H" + str(PatternShapes[dielindexlist[dielindex]].shapeheight) + "-bottom.txt"
-            panel_io.write_dielectric_bottom_panel(currentpath, dielectricfile, 
-                                          PatternShapes[dielindexlist[dielindex]].name, 
-                                          PatternShapes[dielindexlist[dielindex]].shapewidth, 
-                                          PatternShapes[dielindexlist[dielindex]].shapethickness, 
-                                          PatternShapes[dielindexlist[dielindex]].shapeheight
-                                          )
-            panel_io.insert_dielectric_into_pattern_file(currentpath, FasterCapFile, 
-                                              dielectricfile, 
-                                              round(float(processDielectrics[PatternShapes[dielindexlist[dielindex]].shapeorder - 1].epsilon) * float(1.0e-6), 8), 
-                                              round(float(processDielectrics[PatternShapes[dielindexlist[dielindex]].shapeorder].epsilon) * float(1.0e-6), 8), 
-                                              PatternShapes[dielindexlist[dielindex]].shapex,
-                                              PatternShapes[dielindexlist[dielindex]].shapey,
-                                              0.0,
-                                              round(PatternShapes[dielindexlist[dielindex]].shapex + 0.01, 4),
-                                              round(PatternShapes[dielindexlist[dielindex]].shapey + 0.01, 4),
-                                              0.0 + 0.01
-                                              )
-
-        dielectricfile = "Dielectrics/dielectric_" + PatternShapes[dielindexlist[dielindex]].name + "_W" + str(PatternShapes[dielindexlist[dielindex]].shapewidth) + "_T" + str(PatternShapes[dielindexlist[dielindex]].shapethickness) + "_H" + str(PatternShapes[dielindexlist[dielindex]].shapeheight) + "-sides.txt"
-        panel_io.write_dielectric_side_panels(currentpath, dielectricfile, 
-                                    PatternShapes[dielindexlist[dielindex]].name, 
-                                    PatternShapes[dielindexlist[dielindex]].shapewidth, 
-                                    PatternShapes[dielindexlist[dielindex]].shapethickness, 
-                                    PatternShapes[dielindexlist[dielindex]].shapeheight
-                                    )
-        panel_io.insert_dielectric_into_pattern_file(currentpath, FasterCapFile, 
-                                            dielectricfile, 
-                                            1.0e-6, 
-                                            round(float(processDielectrics[PatternShapes[dielindexlist[dielindex]].shapeorder].epsilon) * float(1.0e-6), 8),
-                                            PatternShapes[dielindexlist[dielindex]].shapex,
-                                            PatternShapes[dielindexlist[dielindex]].shapey,
-                                            0.0,
-                                            round(PatternShapes[dielindexlist[dielindex]].shapex + 0.01, 4),
-                                            round(PatternShapes[dielindexlist[dielindex]].shapey + 0.01, 4),
-                                            0.0 + 0.01
-                                            )
-        
-        if (dielindex < len(dielintersections) -1):
-          dielectricfile = "Dielectrics/dielectric_" + PatternShapes[dielindexlist[dielindex]].name + "_W" + str(PatternShapes[dielindexlist[dielindex]].shapewidth) + "_T" + str(PatternShapes[dielindexlist[dielindex]].shapethickness) + "_H" + str(PatternShapes[dielindexlist[dielindex]].shapeheight) + "-top.txt"
-          panel_io.write_dielectric_top_panel(currentpath, dielectricfile, 
-                                    PatternShapes[dielindexlist[dielindex]].name, 
-                                    PatternShapes[dielindexlist[dielindex]].shapewidth, 
-                                    PatternShapes[dielindexlist[dielindex]].shapethickness, 
-                                    PatternShapes[dielindexlist[dielindex]].shapeheight
-                                    )
-          panel_io.insert_dielectric_into_pattern_file(currentpath, FasterCapFile, 
-                                              dielectricfile, 
-                                              round(float(processDielectrics[PatternShapes[dielindexlist[dielindex]].shapeorder + 1].epsilon) * float(1.0e-6), 8),
-                                              round(float(processDielectrics[PatternShapes[dielindexlist[dielindex]].shapeorder].epsilon) * float(1.0e-6), 8),
-                                              PatternShapes[dielindexlist[dielindex]].shapex,
-                                              PatternShapes[dielindexlist[dielindex]].shapey,
-                                              0.0,
-                                              round(PatternShapes[dielindexlist[dielindex]].shapex + 0.01, 4),
-                                              round(PatternShapes[dielindexlist[dielindex]].shapey + 0.01, 4),
-                                              0.0 + 0.01
-                                              )
-
-        FasterCapFile.write("\n\n")
-
+def _rect_minus_holes(outer, holes):
+  # outer and holes are (a0, a1, b0, b1). Returns rectangles tiling outer
+  # minus the union of holes (grid cells, merged along a within each b strip).
+  a0, a1, b0, b1 = outer
+  if a1 - a0 <= _TOL or b1 - b0 <= _TOL:
+    return []
+  clipped = []
+  for h in holes:
+    h = (max(h[0], a0), min(h[1], a1), max(h[2], b0), min(h[3], b1))
+    if h[1] - h[0] > _TOL and h[3] - h[2] > _TOL:
+      clipped.append(h)
+  aedges = _uniq([a0, a1] + [c for h in clipped for c in h[0:2]])
+  bedges = _uniq([b0, b1] + [c for h in clipped for c in h[2:4]])
+  rects = []
+  for j in range(len(bedges) - 1):
+    bm = 0.5 * (bedges[j] + bedges[j + 1])
+    run = None
+    for i in range(len(aedges) - 1):
+      am = 0.5 * (aedges[i] + aedges[i + 1])
+      if any(h[0] < am < h[1] and h[2] < bm < h[3] for h in clipped):
+        if run:
+          rects.append((run[0], run[1], bedges[j], bedges[j + 1]))
+          run = None
       else:
-        # create dielectric files respecting the coordinates of conductors #
-        # Same row-scan-and-group strategy as write_dielectrics_2D, but
-        # scanning rows across patternswindowheight (the z-axis in 3D) and
-        # tracking conductor x/z position + width/height instead of x/y.
-        rowsstartingpoints = []
-        rowsnumber = patternswindowheight / 0.01
-
-        for i in range(int(rowsnumber)):
-          rowsstartingpoints.append(window_min_x)
-
-        dielectricsgroups = []
-        groupindex = 0
-
-        while (1):
-          previousgroup_x = window_min_x
-          
-          # for each row have to find the intersection with conductor # 
-          for i in range(int(rowsnumber)):
-
-            row_x = rowsstartingpoints[i]
-            row_z = 0.01 * i
-            
-            starting_row_x = row_x
-            ending_row_x = window_max_x
-            min_row_x_intersection = window_max_x
-
-            # iterate through conductors #
-            for conductor in dielintersections[dielindex]:
-              conductor_x = PatternShapes[conductor].shapex
-              conductor_z = PatternShapes[conductor].shapez
-
-              conductor_h = PatternShapes[conductor].shapeheight
-              conductor_w = PatternShapes[conductor].shapewidth
-
-              if ((conductor_z <= row_z) and (conductor_z + conductor_h > row_z)):
-                if (conductor_x > row_x):
-                  if (min_row_x_intersection > conductor_x):
-                    min_row_x_intersection = conductor_x + conductor_w
-                    ending_row_x = conductor_x
-            
-            rowsstartingpoints[i] = min_row_x_intersection
-
-            if (starting_row_x != window_max_x):
-              if (i != 0):
-                if (previousgroup_x == min_row_x_intersection):
-                  dielectricsgroups[len(dielectricsgroups) - 1].append(i)
-                else:
-                  dielectricsgroups.append([])
-                  dielectricsgroups[len(dielectricsgroups) - 1].append(starting_row_x)
-                  dielectricsgroups[len(dielectricsgroups) - 1].append(ending_row_x)
-                  dielectricsgroups[len(dielectricsgroups) - 1].append(i)
-                  previousgroup_x = min_row_x_intersection
-              else:
-                previousgroup_x = min_row_x_intersection
-                dielectricsgroups.append([])
-                dielectricsgroups[len(dielectricsgroups) - 1].append(starting_row_x)
-                dielectricsgroups[len(dielectricsgroups) - 1].append(ending_row_x)
-                dielectricsgroups[len(dielectricsgroups) - 1].append(i)
-            else:
-              if (len(dielectricsgroups[len(dielectricsgroups) - 1]) != 0):
-                previousgroup_x = window_min_x
-
-          finished = 1
-          for i in range(int(rowsnumber)):
-            row_x = rowsstartingpoints[i]
-            if (row_x != window_max_x):
-              finished = 0
-              break
-          
-          if (finished == 1):
-            break
-        
-        # For each contiguous open block found by the row scan, write
-        # bottom (first dielectric only) / side / top panels sized and
-        # positioned to that block.
-        for block in dielectricsgroups:
-
-          block_width = round(block[1] - block[0], 4)
-          block_height = round((block[-1] * 0.01) - (block[3] * 0.01), 4)
-          block_thickness = PatternShapes[dielindexlist[dielindex]].shapethickness
-
-          block_x = block[0]
-          block_y = PatternShapes[dielindexlist[dielindex]].shapey
-          block_z = round(block[3] * 0.01, 4)
-
-          if (dielindex == 0):
-            dielectricfile = "Dielectrics/dielectric_" + PatternShapes[dielindexlist[dielindex]].name + "_W" + str(block_width) + "_T" + str(block_thickness) + "_H" + str(block_height) + "-bottom.txt"
-            panel_io.write_dielectric_bottom_panel(currentpath, dielectricfile, 
-                                          PatternShapes[dielindexlist[dielindex]].name, 
-                                          block_width, 
-                                          block_thickness, 
-                                          block_height
-                                          )
-            panel_io.insert_dielectric_into_pattern_file(currentpath, FasterCapFile, 
-                                                dielectricfile, 
-                                                round(float(processDielectrics[PatternShapes[dielindexlist[dielindex]].shapeorder - 1].epsilon) * float(1.0e-6), 8), 
-                                                round(float(processDielectrics[PatternShapes[dielindexlist[dielindex]].shapeorder].epsilon) * float(1.0e-6), 8), 
-                                                round(block_x, 4),
-                                                round(block_y, 4),
-                                                round(block_z, 4),
-                                                round(block_x + 0.01, 4),
-                                                round(block_y + 0.01, 4),
-                                                round(block_z + 0.01, 4),
-                                                )
-
-          dielectricfile = "Dielectrics/dielectric_" + PatternShapes[dielindexlist[dielindex]].name + "_W" + str(block_width) + "_T" + str(block_thickness) + "_H" + str(block_height) + "-sides.txt"
-          panel_io.write_dielectric_side_panels(currentpath, dielectricfile, 
-                                      PatternShapes[dielindexlist[dielindex]].name, 
-                                      block_width, 
-                                      block_thickness, 
-                                      block_height
-                                      )
-          panel_io.insert_dielectric_into_pattern_file(currentpath, FasterCapFile, 
-                                              dielectricfile, 
-                                              1.0e-6, 
-                                              round(float(processDielectrics[PatternShapes[dielindexlist[dielindex]].shapeorder].epsilon) * float(1.0e-6), 8),
-                                              round(block_x, 4),
-                                              round(block_y, 4),
-                                              round(block_z, 4),
-                                              round(block_x + 0.01, 4),
-                                              round(block_y + 0.01, 4),
-                                              round(block_z + 0.01, 4),
-                                              )
-          
-          if (dielindex < len(dielintersections) -1):
-            dielectricfile = "Dielectrics/dielectric_" + PatternShapes[dielindexlist[dielindex]].name + "_W" + str(block_width) + "_T" + str(block_thickness) + "_H" + str(block_height) + "-top.txt"
-            panel_io.write_dielectric_top_panel(currentpath, dielectricfile, 
-                                      PatternShapes[dielindexlist[dielindex]].name, 
-                                      block_width, 
-                                      block_thickness, 
-                                      block_height
-                                      )
-            panel_io.insert_dielectric_into_pattern_file(currentpath, FasterCapFile, 
-                                              dielectricfile, 
-                                              round(float(processDielectrics[PatternShapes[dielindexlist[dielindex]].shapeorder + 1].epsilon) * float(1.0e-6), 8),
-                                              round(float(processDielectrics[PatternShapes[dielindexlist[dielindex]].shapeorder].epsilon) * float(1.0e-6), 8),
-                                              round(block_x, 4),
-                                              round(block_y, 4),
-                                              round(block_z, 4),
-                                              round(block_x + 0.01, 4),
-                                              round(block_y + 0.01, 4),
-                                              round(block_z + 0.01, 4),
-                                              )
+        run = (run[0], aedges[i + 1]) if run else (aedges[i], aedges[i + 1])
+    if run:
+      rects.append((run[0], run[1], bedges[j], bedges[j + 1]))
+  return rects
 
 
-        FasterCapFile.write("\n\n")
-    dielindex += 1
+def _quad(axis, c, r):
+  # quad lying in the plane <axis> = c; r = (a0, a1, b0, b1) are its extents
+  # along the other two axes: (x, z) for 'y', (y, z) for 'x', (x, y) for 'z'
+  a0, a1, b0, b1 = r
+  if axis == 'y':
+    return [(a0, c, b0), (a1, c, b0), (a1, c, b1), (a0, c, b1)]
+  if axis == 'x':
+    return [(c, a0, b0), (c, a1, b0), (c, a1, b1), (c, a0, b1)]
+  return [(a0, b0, c), (a1, b0, c), (a1, b1, c), (a0, b1, c)]
 
-  FasterCapFile.close()
+
+def _num(v):
+  return "{:.7g}".format(round(v, 7) + 0.0)
+
+
+def _write_panels(relfile, title, qname, quads):
+  with open(os.path.join(currentpath, relfile), "w") as f:
+    f.write("* {}\n".format(title))
+    f.write("* face name\t| four coordinates of one face\n\n")
+    for q in quads:
+      f.write("Q {}  ".format(qname) +
+              "     ".join("{} {} {}".format(_num(p[0]), _num(p[1]), _num(p[2])) for p in q) +
+              "\n")
+
+
+def _perm(eps):
+  return "{:.8g}".format(eps * _EPS_SCALE)
+
+
+def extractFasterCapfile(filename: str):
+  # 3D writer: see the block comment above for the rules it follows.
+  for sub in ("Dielectrics", "Wires"):
+    os.makedirs(os.path.join(currentpath, sub), exist_ok=True)
+
+  rel = os.path.relpath(os.path.dirname(os.path.abspath(filename)), os.path.abspath(currentpath))
+  key = "pattern" if rel == "." else rel.replace(os.sep, "__")
+
+  diels = sorted([s for s in PatternShapes if s.shapetype == 0], key=attrgetter('shapey'))
+  conds = [s for s in PatternShapes if s.shapetype == 1]
+
+  layers = [(s.shapey, s.shapey + s.shapethickness, s.epsilon) for s in diels]
+  X0, X1 = window_min_x, window_max_x
+  Z0, Z1 = window_min_y, window_max_y
+  Y0 = layers[0][0] if layers else 0.0
+  Y1 = layers[-1][1] if layers else 0.0
+
+  # conductor boxes: (name, x0, x1, y0, y1, z0, z1), clipped to the window in
+  # x and z as Raphael's WINDOW3D does: a conductor across the window edge is
+  # cut there, one outside it is dropped. (Not in y: a ground plane below the
+  # stack, e.g. M0 at -0.1..0, only touches the window and is kept.)
+  boxes = []
+  for s in conds:
+    x0, x1 = s.shapex, s.shapex + s.shapewidth
+    z0, z1 = s.shapez, s.shapez + s.shapeheight
+    cx0, cx1, cz0, cz1 = max(x0, X0), min(x1, X1), max(z0, Z0), min(z1, Z1)
+    if cx1 - cx0 <= _TOL or cz1 - cz0 <= _TOL:
+      print(f"INFO: {s.name} x[{x0:g},{x1:g}] z[{z0:g},{z1:g}] is outside the window "
+            f"x[{X0:g},{X1:g}] z[{Z0:g},{Z1:g}], dropped")
+      continue
+    if (cx0, cx1, cz0, cz1) != (x0, x1, z0, z1):
+      print(f"INFO: {s.name} x[{x0:g},{x1:g}] z[{z0:g},{z1:g}] clipped to the window "
+            f"x[{X0:g},{X1:g}] z[{Z0:g},{Z1:g}]")
+    boxes.append((s.name, cx0, cx1, s.shapey, s.shapey + s.shapethickness, cz0, cz1))
+
+  def eps_at(x, y, z):
+    if not (X0 < x < X1 and Z0 < z < Z1):
+      return _VACUUM
+    for y0, y1, eps in layers:
+      if y0 < y < y1:
+        return eps
+    return _VACUUM
+
+  levels = _uniq([l[0] for l in layers] + [l[1] for l in layers] +
+                 [b[3] for b in boxes] + [b[4] for b in boxes])
+
+  def below(y):
+    lower = [v for v in levels if v < y - _TOL]
+    return 0.5 * (y + lower[-1]) if lower else y - 1.0
+
+  def above(y):
+    upper = [v for v in levels if v > y + _TOL]
+    return 0.5 * (y + upper[0]) if upper else y + 1.0
+
+  xm, zm = 0.5 * (X0 + X1), 0.5 * (Z0 + Z1)
+  lst = ["* 3D pattern converted by Universal2FasterCap.py\n\n"]
+
+  # ---- conductors -------------------------------------------------------
+  for b in boxes:
+    name, x0, x1, y0, y1, z0, z1 = b
+    others = [o for o in boxes if o is not b]
+    by_eps = {}
+
+    def add(eps, quad):
+      by_eps.setdefault(eps, []).append(quad)
+
+    # bottom (y = y0) and top (y = y1) faces
+    for yc, ysample, touching in ((y0, below(y0), lambda o: abs(o[4] - y0) < _TOL),
+                                  (y1, above(y1), lambda o: abs(o[3] - y1) < _TOL)):
+      holes = [(o[1], o[2], o[5], o[6]) for o in others if touching(o)]
+      for r in _rect_minus_holes((x0, x1, z0, z1), holes):
+        for xa, xb in _split(r[0], r[1], [X0, X1]):
+          for za, zb in _split(r[2], r[3], [Z0, Z1]):
+            add(eps_at(0.5 * (xa + xb), ysample, 0.5 * (za + zb)), _quad('y', yc, (xa, xb, za, zb)))
+
+    # side faces x = x0 / x = x1 (extent in y, z)
+    for xc, xsample, touching in ((x0, x0 - _NUDGE, lambda o: abs(o[2] - x0) < _TOL),
+                                  (x1, x1 + _NUDGE, lambda o: abs(o[1] - x1) < _TOL)):
+      holes = [(o[3], o[4], o[5], o[6]) for o in others if touching(o)]
+      for r in _rect_minus_holes((y0, y1, z0, z1), holes):
+        for ya, yb in _split(r[0], r[1], levels):
+          for za, zb in _split(r[2], r[3], [Z0, Z1]):
+            add(eps_at(xsample, 0.5 * (ya + yb), 0.5 * (za + zb)), _quad('x', xc, (ya, yb, za, zb)))
+
+    # end faces z = z0 / z = z1 (extent in x, y)
+    for zc, zsample, touching in ((z0, z0 - _NUDGE, lambda o: abs(o[6] - z0) < _TOL),
+                                  (z1, z1 + _NUDGE, lambda o: abs(o[5] - z1) < _TOL)):
+      holes = [(o[1], o[2], o[3], o[4]) for o in others if touching(o)]
+      for r in _rect_minus_holes((x0, x1, y0, y1), holes):
+        for xa, xb in _split(r[0], r[1], [X0, X1]):
+          for ya, yb in _split(r[2], r[3], levels):
+            add(eps_at(0.5 * (xa + xb), 0.5 * (ya + yb), zsample), _quad('z', zc, (xa, xb, ya, yb)))
+
+    groups = sorted(by_eps.items())
+    for k, (eps, quads) in enumerate(groups):
+      relfile = "Wires/{}__wire_{}_{}.txt".format(key, name, k)
+      _write_panels(relfile, "conductor {} next to eps={:g}".format(name, eps), "wire_" + name, quads)
+      cont = " +" if k < len(groups) - 1 else ""
+      lst.append("C {}  {}  0 0 0{}\n".format(os.path.join(currentpath, relfile), _perm(eps), cont))
+    lst.append("\n")
+
+  # ---- horizontal dielectric interfaces ---------------------------------
+  # D <file> <outperm> <inperm> <translation> <reference point>: FasterCap
+  # puts outperm on the side of the reference point.
+  iface = 0
+  for y in levels:
+    if y < Y0 - _TOL or y > Y1 + _TOL:
+      continue
+    e_below = eps_at(xm, below(y), zm)
+    e_above = eps_at(xm, above(y), zm)
+    if abs(e_below - e_above) < 1e-12:
+      continue
+    holes = [(o[1], o[2], o[5], o[6]) for o in boxes if o[3] - _TOL <= y <= o[4] + _TOL]
+    rects = _rect_minus_holes((X0, X1, Z0, Z1), holes)
+    if not rects:
+      continue
+    relfile = "Dielectrics/{}__interface_{:03d}.txt".format(key, iface)
+    iface += 1
+    _write_panels(relfile, "interface y={:g}: eps {:g} below / {:g} above".format(y, e_below, e_above),
+                  "dielectric_y{}".format(_num(y)), [_quad('y', y, r) for r in rects])
+    lst.append("D {}  {} {}  0 0 0  {} {} {}\n".format(os.path.join(currentpath, relfile),
+               _perm(e_above), _perm(e_below), _num(xm), _num(above(y)), _num(zm)))
+
+  # ---- lateral faces of the domain (slab / vacuum) ----------------------
+  stack_levels = [v for v in levels if Y0 - _TOL <= v <= Y1 + _TOL]
+  for sid, (ya, yb) in enumerate(zip(stack_levels[:-1], stack_levels[1:])):
+    ym = 0.5 * (ya + yb)
+    eps = eps_at(xm, ym, zm)
+    if abs(eps - _VACUUM) < 1e-12:
+      continue
+    quads = []
+    for xc in (X0, X1):
+      holes = [(o[3], o[4], o[5], o[6]) for o in boxes if o[1] - _TOL <= xc <= o[2] + _TOL]
+      quads += [_quad('x', xc, r) for r in _rect_minus_holes((ya, yb, Z0, Z1), holes)]
+    for zc in (Z0, Z1):
+      holes = [(o[1], o[2], o[3], o[4]) for o in boxes if o[5] - _TOL <= zc <= o[6] + _TOL]
+      quads += [_quad('z', zc, r) for r in _rect_minus_holes((X0, X1, ya, yb), holes)]
+    if not quads:
+      continue
+    relfile = "Dielectrics/{}__boundary_{:03d}.txt".format(key, sid)
+    _write_panels(relfile, "domain boundary, slab y={:g}..{:g}, eps {:g} inside / vacuum outside".format(ya, yb, eps),
+                  "dielectric_slab{}".format(sid), quads)
+    # reference point inside the slab, i.e. on the slab (outperm) side
+    lst.append("D {}  {} {}  0 0 0  {} {} {}\n".format(os.path.join(currentpath, relfile),
+               _perm(eps), _perm(_VACUUM), _num(xm), _num(ym), _num(zm)))
+
+  with open(filename, "w") as f:
+    f.writelines(lst)
+
 
 # Layered 3D writer #
 # Every surface is written once:

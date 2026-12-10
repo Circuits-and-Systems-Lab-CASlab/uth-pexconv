@@ -10,7 +10,7 @@ COMMON_SRC_DIR = THIS_DIR.parent.parent / "common" / "src"  # converters/common/
 
 sys.path.insert(0, str(CONVERTER_SRC_DIR))
 sys.path.insert(0, str(COMMON_SRC_DIR))
-FIXTURE_PATH = THIS_DIR.parent.parent / "common" / "tests" / "fixtures" / "c25d" / "parallel_plate.c25d"
+FIXTURE_PATH = THIS_DIR.parent.parent / "common" / "tests" / "fixtures" / "pex25d" / "parallel_plate.pex25d"
 
 def run_converter(c25d_path: Path, output_dir: Path) -> subprocess.CompletedProcess:
     return subprocess.run(
@@ -24,7 +24,7 @@ def run_converter(c25d_path: Path, output_dir: Path) -> subprocess.CompletedProc
         text=True,
     )
 
-def _write_snippet(tmp_path: Path, content: str, name: str = "snippet.c25d") -> Path:
+def _write_snippet(tmp_path: Path, content: str, name: str = "snippet.pex25d") -> Path:
     path = tmp_path / name
     path.write_text(content)
     return path
@@ -61,11 +61,13 @@ class TestLstContent:
         run_converter(FIXTURE_PATH, output_dir)
         return (output_dir / "parallel_plate.lst").read_text().splitlines()
 
-    def test_ground_plane_bottom_and_sides_use_outward_facing_epsilon(self, lst_lines):
+    def test_ground_plane_bottom_and_sides_face_the_background(self, lst_lines):
+        # Everything outside the dielectric stack is the background (epsr 4.0
+        # in this fixture), so the ground plane's outer faces see it too.
         matching = [l for l in lst_lines if "wire_SUB-bottom" in l or "wire_SUB-sides" in l]
         assert len(matching) == 2
         for line in matching:
-            assert " 1e-06 " in line
+            assert " 4e-06 " in line
 
     def test_ground_plane_top_touches_background_epsilon(self, lst_lines):
         matching = [l for l in lst_lines if "wire_SUB-top" in l]
@@ -136,8 +138,8 @@ class TestLengthUnitScaling:
 class TestNoGroundPlane:
     def test_converts_without_error(self, tmp_path):
         c25d_path = _write_snippet(tmp_path, """
-C25D 1.0
-UNITS LENGTH um
+PEX25D 1.0-rc1
+UNITS LENGTH um GRID 0.001
 METAL LOWER Z_OFFSETS 0.0 0.05
 METAL UPPER Z_OFFSETS 1.0 1.05
 DIELECTRIC_BACKGROUND air PERMITTIVITY 4.0
@@ -152,8 +154,8 @@ DOMAIN_MARGIN X 20.0 Y 20.0 Z 5.0
 
     def test_no_ground_plane_section_in_lst(self, tmp_path):
         c25d_path = _write_snippet(tmp_path, """
-C25D 1.0
-UNITS LENGTH um
+PEX25D 1.0-rc1
+UNITS LENGTH um GRID 0.001
 METAL LOWER Z_OFFSETS 0.0 0.05
 METAL UPPER Z_OFFSETS 1.0 1.05
 DIELECTRIC_BACKGROUND air PERMITTIVITY 4.0
@@ -174,8 +176,8 @@ DOMAIN_MARGIN X 20.0 Y 20.0 Z 5.0
 
     def test_symmetric_z_margin_with_no_ground_plane(self, tmp_path):
         c25d_path = _write_snippet(tmp_path, """
-C25D 1.0
-UNITS LENGTH um
+PEX25D 1.0-rc1
+UNITS LENGTH um GRID 0.001
 METAL LOWER Z_OFFSETS 0.0 0.05
 METAL UPPER Z_OFFSETS 1.0 1.05
 DIELECTRIC_BACKGROUND air PERMITTIVITY 4.0
@@ -194,7 +196,7 @@ DOMAIN_MARGIN X 20.0 Y 20.0 Z 5.0
 
 class TestOverlapPlatesFixture:
 
-    FIXTURE = Path(__file__).parent.parent.parent / "common" / "tests" / "fixtures" / "c25d" / "overlap_plates_100um_x_100um_li1_met1.c25d"
+    FIXTURE = Path(__file__).parent.parent.parent / "common" / "tests" / "fixtures" / "pex25d" / "overlap_plates_100um_x_100um_li1_met1.pex25d"
 
     @pytest.fixture(scope="class")
     def lst_content(self, tmp_path_factory):
@@ -239,27 +241,28 @@ class TestOverlapPlatesFixture:
 
 
 class TestOutOfScopeFailsLoudly:
-    def test_dielectric_simple_layer_raises(self, tmp_path):
+    def test_dielectric_simple_layer_is_converted(self, tmp_path):
+        # DIELECTRIC_SIMPLE layers are supported now (see test_pex25d_dielectrics.py
+        # for the details); this only checks that such a scene no longer fails.
         c25d_path = _write_snippet(tmp_path, """
-C25D 1.0
-UNITS LENGTH um
+PEX25D 1.0-rc1
+UNITS LENGTH um GRID 0.001
 GROUND_PLANE SUB Z_OFFSETS -0.1 0.0
 METAL M1 Z_OFFSETS 2.0 2.05
-DIELECTRIC_SIMPLE OX Z_OFFSETS 0.0 1.0 PERMITTIVITY 3.9 WRAPS M1
+DIELECTRIC_SIMPLE OX WRAPS SUB PERMITTIVITY 3.9 BETWEEN SUB M1
 DIELECTRIC_BACKGROUND air PERMITTIVITY 1.0
 CONDUCTOR PLATE PLATE.net
 BOX CONDUCTOR PLATE LAYER M1 LL -25.0 -25.0 UR 25.0 25.0
 DOMAIN_MARGIN X 20.0 Y 20.0 Z 20.0
 """)
         result = run_converter(c25d_path, tmp_path / "out")
-        assert result.returncode != 0
-        assert "DIELECTRIC_SIMPLE" in result.stderr
-        assert "NotImplementedError" in result.stderr
+        assert result.returncode == 0, result.stderr
+        assert (tmp_path / "out" / "Dielectrics" / "interface_0.txt").exists()
 
     def test_two_ground_planes_raises(self, tmp_path):
         c25d_path = _write_snippet(tmp_path, """
-C25D 1.0
-UNITS LENGTH um
+PEX25D 1.0-rc1
+UNITS LENGTH um GRID 0.001
 GROUND_PLANE SUB1 Z_OFFSETS -0.1 0.0
 GROUND_PLANE SUB2 Z_OFFSETS 10.0 10.1
 METAL M1 Z_OFFSETS 2.0 2.05
@@ -274,8 +277,8 @@ DOMAIN_MARGIN X 20.0 Y 20.0 Z 20.0
 
     def test_missing_domain_settings_raises(self, tmp_path):
         c25d_path = _write_snippet(tmp_path, """
-C25D 1.0
-UNITS LENGTH um
+PEX25D 1.0-rc1
+UNITS LENGTH um GRID 0.001
 GROUND_PLANE SUB Z_OFFSETS -0.1 0.0
 METAL M1 Z_OFFSETS 2.0 2.05
 DIELECTRIC_BACKGROUND air PERMITTIVITY 1.0

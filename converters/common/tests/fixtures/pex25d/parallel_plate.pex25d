@@ -1,4 +1,4 @@
-### C25D 1.0 test pattern: parallel_plate
+### PEX25D test pattern: parallel_plate
 ### Purpose: closed-form capacitance validation for C25D_parser.py.
 ### Single top plate over an infinite ground plane, uniform background
 ### dielectric (no SIMPLE/SIDEWALL/CONFORMAL layers), so there is no
@@ -11,8 +11,8 @@
 ###   background permittivity epsr = 4.0
 ###   closed-form target: C = eps0 * epsr * A / d = 44.2709 fF
 
-C25D 1.0
-UNITS LENGTH um
+PEX25D 1.0-rc1
+UNITS LENGTH um GRID 0.001
 
 META technology test_synthetic
 META source_cell parallel_plate

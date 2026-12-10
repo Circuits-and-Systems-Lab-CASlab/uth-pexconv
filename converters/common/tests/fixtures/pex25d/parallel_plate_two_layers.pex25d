@@ -1,0 +1,38 @@
+### PEX25D test pattern: parallel_plate_two_layers
+### Purpose: closed-form check of the dielectric interfaces written by
+### C25D2FasterCap.py. Same plate as parallel_plate.pex25d, but the gap is
+### split into two dielectric layers, i.e. two capacitors in series.
+###
+### Geometry:
+###   plate area A = 50um x 50um = 2500 um^2
+###   ground plane top at z=0, plate bottom at z=2.0
+###   lower layer: 0.0 .. 1.0 um, epsr1 = 4.0  (DIELECTRIC_SIMPLE "lower")
+###   upper layer: 1.0 .. 2.0 um, epsr2 = 2.0  (the background)
+###   closed-form target: C = eps0 * A / (d1/epsr1 + d2/epsr2)
+###                         = 8.8542e-12 * 2500e-12 / (1e-6/4 + 1e-6/2)
+###                         = 29.514 fF
+### The field solver result is somewhat larger, from the fringing field at the
+### plate edges, as for parallel_plate.pex25d.
+
+PEX25D 1.0-rc1
+UNITS LENGTH um GRID 0.001
+
+META technology test_synthetic
+META source_cell parallel_plate_two_layers
+
+GROUND_PLANE SUB Z_OFFSETS -0.100 0.000
+
+# The plate layer, and a shape-less layer whose bottom face marks the top of
+# the lower dielectric layer at z=1.0.
+METAL MID Z_OFFSETS 1.000 1.001
+METAL M1 Z_OFFSETS 2.000 2.050
+
+# From the bottom of the ground plane to the bottom of MID; the part inside
+# the ground plane has no effect, so the layer is effectively 0.0 .. 1.0.
+DIELECTRIC_SIMPLE lower WRAPS SUB PERMITTIVITY 4.000 BETWEEN SUB MID
+DIELECTRIC_BACKGROUND upper PERMITTIVITY 2.000
+
+CONDUCTOR PLATE PLATE.net
+BOX CONDUCTOR PLATE LAYER M1 LL -25.000 -25.000 UR 25.000 25.000
+
+DOMAIN_MARGIN X 20.000 Y 20.000 Z 20.000

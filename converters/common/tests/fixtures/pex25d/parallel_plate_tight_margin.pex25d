@@ -1,14 +1,14 @@
-### C25D 1.0 test pattern: parallel_plate_tight_margin
-### Same geometry as parallel_plate.c25d - only DOMAIN_MARGIN is smaller
+### PEX25D test pattern: parallel_plate_tight_margin
+### Same geometry as parallel_plate.pex25d - only DOMAIN_MARGIN is smaller
 ### (5um instead of 20um), to reduce the ground plane panel's area and
 ### cut FasterCap's refinement cost for a faster real solver run.
 ###
 ### Do NOT use this file for C25D_parser.py / C25D2FasterCap.py pytest
-### regression tests - those are written against parallel_plate.c25d's
+### regression tests - those are written against parallel_plate.pex25d's
 ### specific domain values (domain box -45..45, 90x90um ground plane
 ### panel etc.). This file is for actual FasterCap solves only.
 ###
-### Geometry (unchanged from parallel_plate.c25d):
+### Geometry (unchanged from parallel_plate.pex25d):
 ###   plate area A = 50um x 50um = 2500 um^2
 ###   separation  d = 2um
 ###   background permittivity epsr = 4.0
@@ -16,8 +16,8 @@
 ###     (fringing-free reference - solver output should land somewhat
 ###     above this since the plate is finite, not infinite)
 
-C25D 1.0
-UNITS LENGTH um
+PEX25D 1.0-rc1
+UNITS LENGTH um GRID 0.001
 
 META technology test_synthetic
 META source_cell parallel_plate_tight_margin

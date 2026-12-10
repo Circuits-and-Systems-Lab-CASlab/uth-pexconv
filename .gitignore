@@ -13,3 +13,5 @@ local/
 converters/raphael
 examples/raphael-conversion
 .pytest_cache
+
+.pytest_tmp/
