@@ -15,4 +15,3 @@ examples/raphael-conversion
 .pytest_cache
 
 .pytest_tmp/
-converters/fastercap/tests/golden/
