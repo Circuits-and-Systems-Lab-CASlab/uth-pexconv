@@ -55,7 +55,13 @@ apply.
 
 ## Output
 
-Generated patterns are saved wherever OpenROAD's `gen_solver_patterns` writes
-them by default (under the submodule's calibration working directory). See OpenROAD's own
+`gen_solver_patterns` writes into the **current directory**, so run it from
+the folder where the patterns should go. The patterns are written to
+`TYP/<Class>/<pattern>/W…/S…/wires`, one Universal Format file per pattern;
+OpenROAD also writes a few files of its own next to `TYP/` (e.g.
+`patternFiles.TYP`, `process.out`).
+
+The [tutorial](../../tutorial/openrcx-to-fastercap/README.md) explains the
+layout and goes on to convert the patterns and run FasterCap. See OpenROAD's own
 [calibration docs](https://openroad.readthedocs.io/en/latest/main/src/rcx/doc/calibration.html)
-for the full pattern → FasterCap → extraction-rules flow this feeds into.
+for the full pattern → field solver → extraction-rules flow this feeds into.

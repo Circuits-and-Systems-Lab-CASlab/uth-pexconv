@@ -15,3 +15,4 @@ examples/raphael-conversion
 .pytest_cache
 
 .pytest_tmp/
+tutorial/openrcx-to-fastercap/work/
