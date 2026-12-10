@@ -6,6 +6,30 @@ Converters and tooling bridging parasitic-extraction pattern formats
 to multiple field solver back-ends (FasterCap, and others planned).
 Developed as part of the ODE4EC-AMS and ODE4EC-DIG projects.
 
+## Conversion flow
+
+```mermaid
+flowchart LR
+    subgraph wires ["Wire patterns"]
+        A["OpenROAD / OpenRCX<br/>gen_solver_patterns"] --> B["Universal Format<br/>wires files"]
+        B --> C["<b>Universal2FasterCap.py</b>"]
+    end
+    subgraph cells ["Layouts, e.g. standard cells"]
+        D["klayout-pex"] --> E["PEX25D file"]
+        E --> F["<b>C25D2FasterCap.py</b>"]
+    end
+    C --> G["FasterCap input<br/>.lst + panel files"]
+    F --> G
+    G --> H["FasterCap"]
+    H --> I["Capacitance matrix<br/>total and coupling capacitance"]
+
+    classDef ours fill:#dbeafe,stroke:#1d4ed8,color:#0b1f4d
+    class C,F ours
+```
+
+The two converters in this repository are highlighted: they turn the
+pattern and layout formats into FasterCap input files.
+
 ## Tutorial
 
 [OpenRCX patterns → FasterCap](tutorial/openrcx-to-fastercap/README.md):
@@ -15,8 +39,7 @@ run FasterCap and read the capacitance matrix.
 ## Status
 
 Code under development. Interfaces and supported features may change.
-The parser (`converters/common/src/C25D_parser.py`) reads PEX25D 1.0 files;
-the earlier C25D draft syntax is not accepted. It covers `GROUND_PLANE`,
+The parser (`converters/common/src/C25D_parser.py`) reads PEX25D 1.0 files. It covers `GROUND_PLANE`,
 `METAL`, `VIA ... CONNECTS`, `DIELECTRIC_SIMPLE ... BETWEEN`,
 `DIELECTRIC_CONFORMAL`, `DIELECTRIC_BACKGROUND`, `CONDUCTOR` with `BOX` and
 `POLYGON` shapes, and `DOMAIN_MARGIN`/`DOMAIN_BOX`.
