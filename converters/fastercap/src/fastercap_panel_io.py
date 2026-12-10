@@ -268,12 +268,33 @@ def write_wire_top_panel(currentpath: str, filename: str, name: str, width: floa
 
   file.close()
 
-def insert_dielectric_into_pattern_file(currentpath: str, fastercapfile, dielectricfilename, outperdiel, inperdiel, offx, offy, offz, refx, refy, refz):
+def write_horizontal_panels(currentpath: str, filename: str, name: str, rectangles, y: float):
+  # Writes horizontal quadrilateral panels at height y (FasterCap Y axis).
+  # rectangles: (x0, z0, x1, z1) in FasterCap X/Z, absolute coordinates, so
+  # the D record that references this file uses a zero offset.
+  file = open(os.path.join(currentpath, filename), "w+")
+
+  file.write("* Horizontal dielectric interface {} at y={}\n".format(str(name), str(y)))
+  file.write("* {} rectangle(s)\n".format(len(rectangles)))
+  file.write("* face name	| four coordinates of one face\n\n")
+
+  for x0, z0, x1, z1 in rectangles:
+    file.write("Q dielectric_{}  {} {} {}     {} {} {}     {} {} {}     {} {} {}\n".format(
+      name, x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1))
+
+  file.close()
+
+def insert_dielectric_into_pattern_file(currentpath: str, fastercapfile, dielectricfilename, outperdiel, inperdiel, offx, offy, offz, refx, refy, refz, ref_on_inperm_side=True):
   # Emit a "D" (dielectric) record in the FasterCap .lst file, referencing a
   # previously-written panel geometry file, with outer/inner permittivity,
   # the physical offset to place the panel at, and a reference point used by
   # FasterCap to determine which side is "outside" vs "inside".
-  fastercapfile.write("D {}/{}   {} {}   {} {} {}    {} {} {} -  \n".format(currentpath, dielectricfilename, outperdiel, inperdiel, offx, offy, offz, refx, refy, refz))
+  # FasterCap assumes the reference point lies on the outperm side; the
+  # trailing "-" (ref_on_inperm_side=True) puts it on the inperm side instead.
+  if ref_on_inperm_side:
+    fastercapfile.write("D {}/{}   {} {}   {} {} {}    {} {} {} -  \n".format(currentpath, dielectricfilename, outperdiel, inperdiel, offx, offy, offz, refx, refy, refz))
+  else:
+    fastercapfile.write("D {}/{}   {} {}   {} {} {}    {} {} {}\n".format(currentpath, dielectricfilename, outperdiel, inperdiel, offx, offy, offz, refx, refy, refz))
 
 def insert_dielectric_into_pattern_file_2D(currentpath: str, fastercapfile, dielectricfilename, outperdiel, inperdiel, offx, offy, refx, refy):
   # 2D counterpart of insert_dielectric_into_pattern_file (no z axis).

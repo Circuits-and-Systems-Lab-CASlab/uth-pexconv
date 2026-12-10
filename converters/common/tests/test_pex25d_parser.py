@@ -18,8 +18,8 @@ import pytest
 #      plane's net.
 #   5. VIA ... CONNECTS <below> <above> is resolved to the gap between them.
 #   6. C25D draft syntax and malformed PEX25D records fail with C25DParseError.
-#   7. C25D2FasterCap.py still refuses DIELECTRIC_SIMPLE scenes (not supported
-#      yet), now that the parser can read them.
+#   7. C25D2FasterCap.py converts the OpenRCX files end to end (the details of
+#      its dielectric handling are tested in fastercap/tests).
 
 THIS_DIR = Path(__file__).parent
 COMMON_SRC_DIR = THIS_DIR.parent / "src"
@@ -239,13 +239,13 @@ class TestMalformedPex25d:
             parse_c25d(str(path))
 
 
-class TestConverterScope:
-    def test_converter_still_refuses_dielectric_stacks(self, tmp_path):
+class TestConverterAcceptsOpenRcxFiles:
+    @pytest.mark.parametrize("path", [OVER_PATH, UNDER_PATH], ids=["over", "under"])
+    def test_converts(self, tmp_path, path):
         result = subprocess.run(
             [sys.executable, str(FASTERCAP_SRC_DIR / "C25D2FasterCap.py"),
-             str(OVER_PATH), str(tmp_path / "out")],
+             str(path), str(tmp_path / "out")],
             capture_output=True, text=True,
         )
-        assert result.returncode != 0
-        assert "NotImplementedError" in result.stderr
-        assert "DIELECTRIC_SIMPLE" in result.stderr
+        assert result.returncode == 0, result.stderr
+        assert list((tmp_path / "out").glob("*.lst"))

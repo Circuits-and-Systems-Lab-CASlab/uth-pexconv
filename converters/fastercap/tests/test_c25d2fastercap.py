@@ -61,11 +61,13 @@ class TestLstContent:
         run_converter(FIXTURE_PATH, output_dir)
         return (output_dir / "parallel_plate.lst").read_text().splitlines()
 
-    def test_ground_plane_bottom_and_sides_use_outward_facing_epsilon(self, lst_lines):
+    def test_ground_plane_bottom_and_sides_face_the_background(self, lst_lines):
+        # Everything outside the dielectric stack is the background (epsr 4.0
+        # in this fixture), so the ground plane's outer faces see it too.
         matching = [l for l in lst_lines if "wire_SUB-bottom" in l or "wire_SUB-sides" in l]
         assert len(matching) == 2
         for line in matching:
-            assert " 1e-06 " in line
+            assert " 4e-06 " in line
 
     def test_ground_plane_top_touches_background_epsilon(self, lst_lines):
         matching = [l for l in lst_lines if "wire_SUB-top" in l]
@@ -239,7 +241,9 @@ class TestOverlapPlatesFixture:
 
 
 class TestOutOfScopeFailsLoudly:
-    def test_dielectric_simple_layer_raises(self, tmp_path):
+    def test_dielectric_simple_layer_is_converted(self, tmp_path):
+        # DIELECTRIC_SIMPLE layers are supported now (see test_pex25d_dielectrics.py
+        # for the details); this only checks that such a scene no longer fails.
         c25d_path = _write_snippet(tmp_path, """
 PEX25D 1.0-rc1
 UNITS LENGTH um GRID 0.001
@@ -252,9 +256,8 @@ BOX CONDUCTOR PLATE LAYER M1 LL -25.0 -25.0 UR 25.0 25.0
 DOMAIN_MARGIN X 20.0 Y 20.0 Z 20.0
 """)
         result = run_converter(c25d_path, tmp_path / "out")
-        assert result.returncode != 0
-        assert "DIELECTRIC_SIMPLE" in result.stderr
-        assert "NotImplementedError" in result.stderr
+        assert result.returncode == 0, result.stderr
+        assert (tmp_path / "out" / "Dielectrics" / "interface_0.txt").exists()
 
     def test_two_ground_planes_raises(self, tmp_path):
         c25d_path = _write_snippet(tmp_path, """
